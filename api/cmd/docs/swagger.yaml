@@ -1,0 +1,2199 @@
+basePath: /api/v1
+definitions:
+  auth.ErrorResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  auth.LoginEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/auth.LoginResponse'
+    type: object
+  auth.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  auth.LoginResponse:
+    properties:
+      email:
+        type: string
+      id:
+        type: integer
+    type: object
+  auth.RegisterRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+    type: object
+  auth.UserEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/auth.UserResponse'
+    type: object
+  auth.UserResponse:
+    properties:
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  conversation.ChatMentionInput:
+    properties:
+      display_name:
+        type: string
+      entity_id:
+        type: integer
+      entity_type:
+        type: string
+    type: object
+  conversation.ConversationEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/conversation.ConversationResponse'
+    type: object
+  conversation.ConversationListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/conversation.ConversationResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/conversation.ListMeta'
+    type: object
+  conversation.ConversationResponse:
+    properties:
+      id:
+        type: integer
+      last_message_at:
+        type: string
+      project_id:
+        type: integer
+      status:
+        type: string
+      title:
+        type: string
+      type:
+        $ref: '#/definitions/conversation.ConversationType'
+      user_id:
+        type: integer
+    type: object
+  conversation.ConversationStatus:
+    enum:
+    - ACTIVE
+    - ARCHIVED
+    type: string
+    x-enum-varnames:
+    - ConversationActive
+    - ConversationArchived
+  conversation.ConversationType:
+    enum:
+    - AI
+    - CHAT
+    type: string
+    x-enum-varnames:
+    - ConversationTypeAI
+    - ConversationTypeChat
+  conversation.CreateConversationRequest:
+    properties:
+      title:
+        type: string
+    type: object
+  conversation.CreateMessageRequest:
+    properties:
+      content:
+        type: string
+    type: object
+  conversation.CreateProjectChatMessageRequest:
+    properties:
+      content:
+        type: string
+      mentions:
+        items:
+          $ref: '#/definitions/conversation.ChatMentionInput'
+        type: array
+    type: object
+  conversation.ListMeta:
+    properties:
+      total:
+        type: integer
+    type: object
+  conversation.MessageEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/conversation.MessageResponse'
+    type: object
+  conversation.MessageListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/conversation.MessageResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/conversation.ListMeta'
+    type: object
+  conversation.MessageResponse:
+    properties:
+      content:
+        type: string
+      conversation_id:
+        type: integer
+      id:
+        type: integer
+      role:
+        type: string
+    type: object
+  conversation.ToolCallListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/conversation.ToolCallResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/conversation.ListMeta'
+    type: object
+  conversation.ToolCallResponse:
+    properties:
+      id:
+        type: integer
+      message_id:
+        type: integer
+      output:
+        type: string
+      status:
+        type: string
+      tool_name:
+        type: string
+    type: object
+  conversation.UpdateConversationRequest:
+    properties:
+      status:
+        $ref: '#/definitions/conversation.ConversationStatus'
+      title:
+        type: string
+    type: object
+  notification.ListMeta:
+    properties:
+      total:
+        type: integer
+    type: object
+  notification.MarkAllAsReadEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/notification.MarkAllAsReadResponse'
+    type: object
+  notification.MarkAllAsReadResponse:
+    properties:
+      updated:
+        type: integer
+    type: object
+  notification.NotificationEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/notification.NotificationResponse'
+    type: object
+  notification.NotificationListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/notification.NotificationResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/notification.ListMeta'
+    type: object
+  notification.NotificationResponse:
+    properties:
+      action_url:
+        type: string
+      id:
+        type: integer
+      is_read:
+        type: boolean
+      message:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  project.AddMemberRequest:
+    properties:
+      role:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  project.CreateEnvironmentRequest:
+    properties:
+      base_url:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  project.CreateFunctionRequest:
+    properties:
+      code:
+        type: string
+      name:
+        type: string
+      parameters:
+        type: string
+    type: object
+  project.CreateProjectRequest:
+    properties:
+      base_url:
+        type: string
+      name:
+        type: string
+    type: object
+  project.CreateVariableRequest:
+    properties:
+      name:
+        type: string
+      type:
+        type: string
+      value:
+        type: string
+    type: object
+  project.ListMeta:
+    properties:
+      total:
+        type: integer
+    type: object
+  project.ProjectEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/project.ProjectResponse'
+    type: object
+  project.ProjectEnvironmentEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/project.ProjectEnvironmentResponse'
+    type: object
+  project.ProjectEnvironmentListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/project.ProjectEnvironmentResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/project.ListMeta'
+    type: object
+  project.ProjectEnvironmentResponse:
+    properties:
+      base_url:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      project_id:
+        type: integer
+    type: object
+  project.ProjectFunctionEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/project.ProjectFunctionResponse'
+    type: object
+  project.ProjectFunctionListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/project.ProjectFunctionResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/project.ListMeta'
+    type: object
+  project.ProjectFunctionResponse:
+    properties:
+      code:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      parameters:
+        type: string
+      project_id:
+        type: integer
+    type: object
+  project.ProjectListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/project.ProjectResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/project.ListMeta'
+    type: object
+  project.ProjectMemberEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/project.ProjectMemberResponse'
+    type: object
+  project.ProjectMemberListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/project.ProjectMemberResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/project.ListMeta'
+    type: object
+  project.ProjectMemberResponse:
+    properties:
+      id:
+        type: integer
+      project_id:
+        type: integer
+      role:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  project.ProjectResponse:
+    properties:
+      base_url:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      owner_id:
+        type: integer
+    type: object
+  project.ProjectVariableEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/project.ProjectVariableResponse'
+    type: object
+  project.ProjectVariableListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/project.ProjectVariableResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/project.ListMeta'
+    type: object
+  project.ProjectVariableResponse:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      project_id:
+        type: integer
+      type:
+        type: string
+      value:
+        type: string
+    type: object
+  project.UpdateEnvironmentRequest:
+    properties:
+      base_url:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  project.UpdateFunctionRequest:
+    properties:
+      code:
+        type: string
+      name:
+        type: string
+      parameters:
+        type: string
+    type: object
+  project.UpdateMemberRequest:
+    properties:
+      role:
+        type: string
+    type: object
+  project.UpdateProjectRequest:
+    properties:
+      base_url:
+        type: string
+      name:
+        type: string
+    type: object
+  project.UpdateVariableRequest:
+    properties:
+      name:
+        type: string
+      type:
+        type: string
+      value:
+        type: string
+    type: object
+  testcase.CreateCaseRequest:
+    properties:
+      code:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+      order:
+        type: integer
+    type: object
+  testcase.CreateCommentRequest:
+    properties:
+      content:
+        type: string
+    type: object
+  testcase.ListMeta:
+    properties:
+      total:
+        type: integer
+    type: object
+  testcase.TestCaseCommentEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/testcase.TestCaseCommentResponse'
+    type: object
+  testcase.TestCaseCommentListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/testcase.TestCaseCommentResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/testcase.ListMeta'
+    type: object
+  testcase.TestCaseCommentResponse:
+    properties:
+      content:
+        type: string
+      id:
+        type: integer
+      test_case_id:
+        type: integer
+      user_id:
+        type: integer
+    type: object
+  testcase.TestCaseEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/testcase.TestCaseResponse'
+    type: object
+  testcase.TestCaseListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/testcase.TestCaseResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/testcase.ListMeta'
+    type: object
+  testcase.TestCaseResponse:
+    properties:
+      code:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      order:
+        type: integer
+      test_suite_id:
+        type: integer
+    type: object
+  testcase.UpdateCaseRequest:
+    properties:
+      code:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+      order:
+        type: integer
+    type: object
+  testrun.CreateCaseRunRequest:
+    properties:
+      browser:
+        type: string
+      environment_id:
+        type: integer
+      headless:
+        type: boolean
+      record_video:
+        type: boolean
+      viewport:
+        type: string
+    type: object
+  testrun.CreateSuiteRunRequest:
+    properties:
+      browser:
+        type: string
+      environment_id:
+        type: integer
+      headless:
+        type: boolean
+      viewport:
+        type: string
+    type: object
+  testrun.ListMeta:
+    properties:
+      total:
+        type: integer
+    type: object
+  testrun.TestCaseRunEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/testrun.TestCaseRunResponse'
+    type: object
+  testrun.TestCaseRunRecordingEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/testrun.TestCaseRunRecordingResponse'
+    type: object
+  testrun.TestCaseRunRecordingResponse:
+    properties:
+      id:
+        type: integer
+      status:
+        type: string
+      test_case_run_id:
+        type: integer
+      url:
+        type: string
+    type: object
+  testrun.TestCaseRunResponse:
+    properties:
+      environment_id:
+        type: integer
+      id:
+        type: integer
+      status:
+        type: string
+      test_case_id:
+        type: integer
+      test_suite_run_id:
+        type: integer
+      triggered_by:
+        type: integer
+    type: object
+  testrun.TestSuiteRunEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/testrun.TestSuiteRunResponse'
+    type: object
+  testrun.TestSuiteRunListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/testrun.TestSuiteRunResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/testrun.ListMeta'
+    type: object
+  testrun.TestSuiteRunResponse:
+    properties:
+      environment_id:
+        type: integer
+      id:
+        type: integer
+      status:
+        type: string
+      test_suite_id:
+        type: integer
+      triggered_by:
+        type: integer
+    type: object
+  testsuite.CreateSuiteRequest:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  testsuite.ListMeta:
+    properties:
+      total:
+        type: integer
+    type: object
+  testsuite.TestSuiteEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/testsuite.TestSuiteResponse'
+    type: object
+  testsuite.TestSuiteListEnvelope:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/testsuite.TestSuiteResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/testsuite.ListMeta'
+    type: object
+  testsuite.TestSuiteResponse:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      project_id:
+        type: integer
+    type: object
+  testsuite.UpdateSuiteRequest:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  user.ChangePasswordRequest:
+    properties:
+      current_password:
+        type: string
+      new_password:
+        type: string
+    type: object
+  user.ErrorResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  user.UpdateMeRequest:
+    properties:
+      name:
+        type: string
+    type: object
+  user.UserEnvelope:
+    properties:
+      data:
+        $ref: '#/definitions/user.UserResponse'
+    type: object
+  user.UserResponse:
+    properties:
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: HTTP API for Speck.
+  title: Speck API
+  version: "1.0"
+paths:
+  /:
+    get:
+      description: Returns OK when the API process is alive.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Health check
+      tags:
+      - system
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates a user and returns basic user fields in the JSON
+        body; the session JWT is set as an HTTP-only cookie (see cookie name in server
+        config).
+      parameters:
+      - description: Credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/auth.LoginEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+      summary: Login
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new user account.
+      parameters:
+      - description: Registration payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/auth.UserEnvelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+      summary: Register user
+      tags:
+      - auth
+  /notifications:
+    get:
+      parameters:
+      - description: Filter by read state
+        in: query
+        name: read
+        type: boolean
+      - description: Maximum items to return
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/notification.NotificationListEnvelope'
+      summary: List notifications
+      tags:
+      - notifications
+  /notifications/{notificationId}:
+    delete:
+      parameters:
+      - description: Notification ID
+        in: path
+        name: notificationId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete notification
+      tags:
+      - notifications
+  /notifications/{notificationId}/read:
+    patch:
+      parameters:
+      - description: Notification ID
+        in: path
+        name: notificationId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/notification.NotificationEnvelope'
+      summary: Mark notification as read
+      tags:
+      - notifications
+  /notifications/read-all:
+    patch:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/notification.MarkAllAsReadEnvelope'
+      summary: Mark all notifications read
+      tags:
+      - notifications
+  /projects:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectListEnvelope'
+      summary: List projects
+      tags:
+      - projects
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.CreateProjectRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/project.ProjectEnvelope'
+      summary: Create project
+      tags:
+      - projects
+  /projects/{projectId}:
+    delete:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete project
+      tags:
+      - projects
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectEnvelope'
+      summary: Get project
+      tags:
+      - projects
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.UpdateProjectRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectEnvelope'
+      summary: Update project
+      tags:
+      - projects
+  /projects/{projectId}/chat:
+    get:
+      description: Returns the single CHAT-type conversation for the project. Auto-created
+        on first access if it does not exist.
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/conversation.ConversationEnvelope'
+      summary: Get or create project chat
+      tags:
+      - conversations-project-chat
+  /projects/{projectId}/chat/messages:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Default 50
+        in: query
+        name: limit
+        type: integer
+      - description: Message ID cursor
+        in: query
+        name: before
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/conversation.MessageResponse'
+            type: array
+      summary: List project chat messages
+      tags:
+      - conversations-project-chat
+    post:
+      consumes:
+      - application/json
+      description: No AI, no tool calls — message is persisted and broadcast to all
+        project members.
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Message payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/conversation.CreateProjectChatMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/conversation.MessageEnvelope'
+      summary: Post project chat message
+      tags:
+      - conversations-project-chat
+  /projects/{projectId}/conversations:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/conversation.ConversationListEnvelope'
+      summary: List conversations
+      tags:
+      - conversations-ai-agent
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Conversation payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/conversation.CreateConversationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/conversation.ConversationEnvelope'
+      summary: Create conversation
+      tags:
+      - conversations-ai-agent
+  /projects/{projectId}/conversations/{conversationId}:
+    delete:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Conversation ID
+        in: path
+        name: conversationId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete conversation
+      tags:
+      - conversations-ai-agent
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Conversation ID
+        in: path
+        name: conversationId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/conversation.ConversationEnvelope'
+      summary: Get conversation
+      tags:
+      - conversations-ai-agent
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Conversation ID
+        in: path
+        name: conversationId
+        required: true
+        type: integer
+      - description: Update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/conversation.UpdateConversationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/conversation.ConversationEnvelope'
+      summary: Update conversation
+      tags:
+      - conversations-ai-agent
+  /projects/{projectId}/conversations/{conversationId}/messages:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Conversation ID
+        in: path
+        name: conversationId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/conversation.MessageListEnvelope'
+      summary: List messages
+      tags:
+      - conversations-ai-agent
+    post:
+      consumes:
+      - application/json
+      description: Full message history is loaded from the database ordered by created_at
+        ascending and passed directly to the Anthropic API. MessageRole values map
+        1:1 to the Anthropic API format — no transformation needed. User message is
+        persisted first, then the AI response is streamed; tool calls are persisted
+        as ToolCall rows during execution; last_message_at on the conversation is
+        updated on completion.
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Conversation ID
+        in: path
+        name: conversationId
+        required: true
+        type: integer
+      - description: Message payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/conversation.CreateMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/conversation.MessageEnvelope'
+      summary: Create message
+      tags:
+      - conversations-ai-agent
+  /projects/{projectId}/conversations/{conversationId}/tool-calls:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Conversation ID
+        in: path
+        name: conversationId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/conversation.ToolCallListEnvelope'
+      summary: List tool calls
+      tags:
+      - conversations-ai-agent
+  /projects/{projectId}/environments:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectEnvironmentListEnvelope'
+      summary: List environments
+      tags:
+      - projects
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Environment payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.CreateEnvironmentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/project.ProjectEnvironmentEnvelope'
+      summary: Create environment
+      tags:
+      - projects
+  /projects/{projectId}/environments/{envId}:
+    delete:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Environment ID
+        in: path
+        name: envId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete environment
+      tags:
+      - projects
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Environment ID
+        in: path
+        name: envId
+        required: true
+        type: integer
+      - description: Update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.UpdateEnvironmentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectEnvironmentEnvelope'
+      summary: Update environment
+      tags:
+      - projects
+  /projects/{projectId}/functions:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectFunctionListEnvelope'
+      summary: List project functions
+      tags:
+      - projects
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Function payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.CreateFunctionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/project.ProjectFunctionEnvelope'
+      summary: Create function
+      tags:
+      - projects
+  /projects/{projectId}/functions/{fnId}:
+    delete:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Function ID
+        in: path
+        name: fnId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete function
+      tags:
+      - projects
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Function ID
+        in: path
+        name: fnId
+        required: true
+        type: integer
+      - description: Update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.UpdateFunctionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectFunctionEnvelope'
+      summary: Update function
+      tags:
+      - projects
+  /projects/{projectId}/members:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectMemberListEnvelope'
+      summary: List project members
+      tags:
+      - projects
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Member payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.AddMemberRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/project.ProjectMemberEnvelope'
+      summary: Add project member
+      tags:
+      - projects
+  /projects/{projectId}/members/{userId}:
+    delete:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Remove project member
+      tags:
+      - projects
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: integer
+      - description: Update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.UpdateMemberRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectMemberEnvelope'
+      summary: Update project member
+      tags:
+      - projects
+  /projects/{projectId}/suites:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testsuite.TestSuiteListEnvelope'
+      summary: List suites
+      tags:
+      - testsuites
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/testsuite.CreateSuiteRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/testsuite.TestSuiteEnvelope'
+      summary: Create suite
+      tags:
+      - testsuites
+  /projects/{projectId}/suites/{suiteId}:
+    delete:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete suite
+      tags:
+      - testsuites
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testsuite.TestSuiteEnvelope'
+      summary: Get suite
+      tags:
+      - testsuites
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/testsuite.UpdateSuiteRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testsuite.TestSuiteEnvelope'
+      summary: Update suite
+      tags:
+      - testsuites
+  /projects/{projectId}/suites/{suiteId}/cases:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testcase.TestCaseListEnvelope'
+      summary: List cases
+      tags:
+      - testcases
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/testcase.CreateCaseRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/testcase.TestCaseEnvelope'
+      summary: Create case
+      tags:
+      - testcases
+  /projects/{projectId}/suites/{suiteId}/cases/{caseId}:
+    delete:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case ID
+        in: path
+        name: caseId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete case
+      tags:
+      - testcases
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case ID
+        in: path
+        name: caseId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testcase.TestCaseEnvelope'
+      summary: Get case
+      tags:
+      - testcases
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case ID
+        in: path
+        name: caseId
+        required: true
+        type: integer
+      - description: Update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/testcase.UpdateCaseRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testcase.TestCaseEnvelope'
+      summary: Update case
+      tags:
+      - testcases
+  /projects/{projectId}/suites/{suiteId}/cases/{caseId}/comments:
+    get:
+      description: Requires project membership.
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case ID
+        in: path
+        name: caseId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testcase.TestCaseCommentListEnvelope'
+      summary: List case comments
+      tags:
+      - comments
+    post:
+      consumes:
+      - application/json
+      description: Requires project membership.
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case ID
+        in: path
+        name: caseId
+        required: true
+        type: integer
+      - description: Comment payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/testcase.CreateCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/testcase.TestCaseCommentEnvelope'
+      summary: Create case comment
+      tags:
+      - comments
+  /projects/{projectId}/suites/{suiteId}/cases/{caseId}/comments/{commentId}:
+    delete:
+      description: Requires project membership.
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case ID
+        in: path
+        name: caseId
+        required: true
+        type: integer
+      - description: Comment ID
+        in: path
+        name: commentId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete case comment
+      tags:
+      - comments
+  /projects/{projectId}/suites/{suiteId}/cases/{caseId}/runs:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case ID
+        in: path
+        name: caseId
+        required: true
+        type: integer
+      - description: Case run payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/testrun.CreateCaseRunRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/testrun.TestCaseRunEnvelope'
+      summary: Create case run
+      tags:
+      - testruns
+  /projects/{projectId}/suites/{suiteId}/cases/{caseId}/runs/{caseRunId}:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case ID
+        in: path
+        name: caseId
+        required: true
+        type: integer
+      - description: Case run ID
+        in: path
+        name: caseRunId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testrun.TestCaseRunEnvelope'
+      summary: Get case run
+      tags:
+      - testruns
+  /projects/{projectId}/suites/{suiteId}/cases/{caseId}/runs/{caseRunId}/recording:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Case ID
+        in: path
+        name: caseId
+        required: true
+        type: integer
+      - description: Case run ID
+        in: path
+        name: caseRunId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testrun.TestCaseRunRecordingEnvelope'
+      summary: Get case run recording
+      tags:
+      - testruns
+  /projects/{projectId}/suites/{suiteId}/runs:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testrun.TestSuiteRunListEnvelope'
+      summary: List suite runs
+      tags:
+      - testruns
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Run payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/testrun.CreateSuiteRunRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/testrun.TestSuiteRunEnvelope'
+      summary: Create suite run
+      tags:
+      - testruns
+  /projects/{projectId}/suites/{suiteId}/runs/{runId}:
+    delete:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Run ID
+        in: path
+        name: runId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete suite run
+      tags:
+      - testruns
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Suite ID
+        in: path
+        name: suiteId
+        required: true
+        type: integer
+      - description: Run ID
+        in: path
+        name: runId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/testrun.TestSuiteRunEnvelope'
+      summary: Get suite run
+      tags:
+      - testruns
+  /projects/{projectId}/variables:
+    get:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectVariableListEnvelope'
+      summary: List project variables
+      tags:
+      - projects
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Variable payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.CreateVariableRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/project.ProjectVariableEnvelope'
+      summary: Create variable
+      tags:
+      - projects
+  /projects/{projectId}/variables/{varId}:
+    delete:
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Variable ID
+        in: path
+        name: varId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      summary: Delete variable
+      tags:
+      - projects
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: integer
+      - description: Variable ID
+        in: path
+        name: varId
+        required: true
+        type: integer
+      - description: Update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/project.UpdateVariableRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/project.ProjectVariableEnvelope'
+      summary: Update variable
+      tags:
+      - projects
+  /users/me:
+    get:
+      description: Returns the authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user.UserEnvelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/user.ErrorResponse'
+      summary: Current user profile
+      tags:
+      - users
+    patch:
+      consumes:
+      - application/json
+      description: Updates the authenticated user.
+      parameters:
+      - description: Update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/user.UpdateMeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK (empty body)
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/user.ErrorResponse'
+      summary: Update profile
+      tags:
+      - users
+  /users/me/password:
+    patch:
+      consumes:
+      - application/json
+      description: Changes the authenticated user's password.
+      parameters:
+      - description: Password change payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/user.ChangePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/user.ErrorResponse'
+      summary: Change password
+      tags:
+      - users
+swagger: "2.0"
+tags:
+- description: Test case comments (requires project membership).
+  name: comments
+- description: AI agent — Per-user threads, tool calls, and Anthropic streaming.
+  name: conversations-ai-agent
+- description: Project chat — Shared CHAT-type conversation for all project members.
+  name: conversations-project-chat

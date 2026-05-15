@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TestRunner — Repository API Reference</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:        #0d0f12;
+    --surface:   #13161b;
+    --surface2:  #1a1e25;
+    --border:    #252a34;
+    --border2:   #2e3440;
+    --text:      #cdd6e0;
+    --muted:     #5a6374;
+    --accent:    #4af0a0;
+    --accent2:   #38bdf8;
+    --warn:      #fb923c;
+    --danger:    #f87171;
+    --purple:    #c084fc;
+    --mono:      'IBM Plex Mono', monospace;
+    --sans:      'IBM Plex Sans', sans-serif;
+    --sidebar-w: 260px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  aside {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+
+  nav { padding: 12px 0; flex: 1; }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 20px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 20px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--mono);
+    transition: color 0.15s, background 0.15s;
+    border-left: 2px solid transparent;
+    text-decoration: none;
+  }
+  .nav-item:hover { color: var(--text); background: var(--surface2); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(74,240,160,0.05); }
+
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── MAIN ── */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 0 0 80px;
+  }
+
+  .top-bar {
+    position: sticky;
+    top: 0;
+    background: rgba(13,15,18,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 10;
+  }
+
+  .search {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px 6px 32px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    width: 260px;
+    outline: none;
+    position: relative;
+    transition: border-color 0.15s;
+  }
+  .search:focus { border-color: var(--accent2); }
+  .search-wrap { position: relative; }
+  .search-icon {
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 12px;
+    pointer-events: none;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+  .filter-tab {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: var(--mono);
+    cursor: pointer;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .filter-tab:hover { color: var(--text); border-color: var(--border2); }
+  .filter-tab.active { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+
+  /* ── SECTIONS ── */
+  .section {
+    padding: 40px 40px 0;
+    scroll-margin-top: 60px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .section-pkg {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: auto;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 12px 0 24px;
+  }
+
+  /* ── ENDPOINT CARDS ── */
+  .endpoints { display: flex; flex-direction: column; gap: 2px; margin-bottom: 40px; }
+
+  .endpoint {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .endpoint:hover { border-color: var(--border2); }
+  .endpoint.open { border-color: var(--border2); }
+
+  .endpoint-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    background: var(--surface);
+    user-select: none;
+  }
+  .endpoint-header:hover { background: var(--surface2); }
+  .endpoint.open .endpoint-header { background: var(--surface2); border-bottom: 1px solid var(--border); }
+
+  .method {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    min-width: 56px;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .method.GET    { background: rgba(56,189,248,0.12); color: var(--accent2); border: 1px solid rgba(56,189,248,0.2); }
+  .method.POST   { background: rgba(74,240,160,0.12); color: var(--accent);  border: 1px solid rgba(74,240,160,0.2); }
+  .method.PUT    { background: rgba(251,146,60,0.12);  color: var(--warn);   border: 1px solid rgba(251,146,60,0.2); }
+  .method.DELETE { background: rgba(248,113,113,0.12); color: var(--danger); border: 1px solid rgba(248,113,113,0.2); }
+  .method.PATCH  { background: rgba(192,132,252,0.12); color: var(--purple); border: 1px solid rgba(192,132,252,0.2); }
+
+  .endpoint-path {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+  }
+  .endpoint-path .param { color: var(--warn); }
+
+  .endpoint-summary {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 10px;
+    transition: transform 0.2s;
+    margin-left: auto;
+  }
+  .endpoint.open .chevron { transform: rotate(90deg); }
+
+  /* ── ENDPOINT BODY ── */
+  .endpoint-body {
+    display: none;
+    background: var(--bg);
+    padding: 20px 20px 20px 88px;
+  }
+  .endpoint.open .endpoint-body { display: block; }
+
+  .body-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 16px 0 8px;
+  }
+  .body-section-title:first-child { margin-top: 0; }
+
+  /* params table */
+  .params-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .params-table th {
+    text-align: left;
+    padding: 4px 12px 4px 0;
+    color: var(--muted);
+    font-weight: 500;
+    font-family: var(--mono);
+    font-size: 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  .params-table td {
+    padding: 6px 12px 6px 0;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(37,42,52,0.6);
+  }
+  .params-table tr:last-child td { border-bottom: none; }
+
+  .param-name {
+    font-family: var(--mono);
+    color: var(--accent2);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .param-type {
+    font-family: var(--mono);
+    color: var(--purple);
+    font-size: 11px;
+  }
+  .param-required {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--danger);
+  }
+  .param-optional {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .param-desc { color: var(--muted); font-size: 12px; }
+
+  /* response badges */
+  .responses { display: flex; flex-direction: column; gap: 6px; }
+  .response {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .status-code {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 36px;
+  }
+  .status-code.ok      { color: var(--accent); }
+  .status-code.created { color: var(--accent2); }
+  .status-code.err     { color: var(--danger); }
+  .status-code.notfound{ color: var(--warn); }
+
+  .response-desc { color: var(--muted); }
+  .response-type { font-family: var(--mono); font-size: 11px; color: var(--purple); margin-left: auto; }
+
+  /* notes */
+  .note {
+    background: rgba(74,240,160,0.05);
+    border: 1px solid rgba(74,240,160,0.15);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .note strong { color: var(--accent); font-weight: 500; }
+
+  /* entity model box */
+  .model-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .model-box .field-line { display: flex; gap: 8px; }
+  .model-box .field-name { color: var(--accent2); min-width: 180px; }
+  .model-box .field-type { color: var(--purple); min-width: 120px; }
+  .model-box .field-note { color: var(--muted); font-size: 11px; }
+  .model-box .field-required::after { content: '*'; color: var(--danger); margin-left: 2px; }
+  .model-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* enum chips */
+  .enum-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .enum-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="logo">
+    <div class="logo-title">TestRunner</div>
+    <div class="logo-sub">Repository API Reference</div>
+  </div>
+  <nav>
+    <div class="nav-section-label">Features</div>
+    <a class="nav-item active" href="#user" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#38bdf8"></span>user
+    </a>
+    <a class="nav-item" href="#project" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#4af0a0"></span>project
+    </a>
+    <a class="nav-item" href="#testsuite" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#fb923c"></span>testsuite
+    </a>
+    <a class="nav-item" href="#testcase" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#f87171"></span>testcase
+    </a>
+    <a class="nav-item" href="#testrun" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#c084fc"></span>testrun
+    </a>
+    <a class="nav-item" href="#conversation" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#facc15"></span>conversation
+    </a>
+    <a class="nav-item" href="#notification" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#94a3b8"></span>notification
+    </a>
+  </nav>
+</aside>
+
+<main>
+  <div class="top-bar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input class="search" type="text" placeholder="Search methods..." oninput="filterMethods(this.value)"/>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterByMethod('ALL', this)">All</button>
+      <button class="filter-tab" onclick="filterByMethod('GET', this)" style="color:#38bdf8">GET</button>
+      <button class="filter-tab" onclick="filterByMethod('POST', this)" style="color:#4af0a0">POST</button>
+      <button class="filter-tab" onclick="filterByMethod('PUT', this)" style="color:#fb923c">PUT</button>
+      <button class="filter-tab" onclick="filterByMethod('DELETE', this)" style="color:#f87171">DELETE</button>
+      <button class="filter-tab" onclick="filterByMethod('PATCH', this)" style="color:#c084fc">PATCH</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ USER -->
+  <div class="section" id="user">
+    <div class="section-header">
+      <span class="section-dot" style="background:#38bdf8"></span>
+      <span class="section-title">User</span>
+      <span class="section-pkg">internal/user</span>
+    </div>
+    <p class="section-desc">Authentication, profile management, and session handling. Referenced by all other features but owned only here.</p>
+
+    <div class="model-box">
+      <div class="model-title">User entity</div>
+      <div class="field-line"><span class="field-name">ID</span><span class="field-type">uint</span><span class="field-note">auto — primary key</span></div>
+      <div class="field-line"><span class="field-name">FirstName</span><span class="field-type">string</span></div>
+      <div class="field-line"><span class="field-name">LastName</span><span class="field-type">string</span></div>
+      <div class="field-line"><span class="field-name">Email</span><span class="field-type">string</span><span class="field-note">uniqueIndex</span></div>
+      <div class="field-line"><span class="field-name">Password</span><span class="field-type">string</span><span class="field-note">bcrypt — json:"-"</span></div>
+      <div class="field-line"><span class="field-name">CreatedAt / UpdatedAt / DeletedAt</span><span class="field-type">time.Time</span><span class="field-note">gorm.Model</span></div>
+    </div>
+
+    <div class="endpoints">
+      <div class="endpoint" id="ep-user-register">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/auth/register</span>
+          <span class="endpoint-summary">Register a new user</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">first_name</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">User's first name</td></tr>
+            <tr><td class="param-name">last_name</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">User's last name</td></tr>
+            <tr><td class="param-name">email</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Must be unique</td></tr>
+            <tr><td class="param-name">password</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Min 8 chars; stored as bcrypt hash</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc">User created</span><span class="response-type">User</span></div>
+            <div class="response"><span class="status-code err">409</span><span class="response-desc">Email already in use</span></div>
+            <div class="response"><span class="status-code err">422</span><span class="response-desc">Validation error</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/auth/login</span>
+          <span class="endpoint-summary">Authenticate and receive JWT</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">email</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">password</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Login successful</span><span class="response-type">{ token: string, user: User }</span></div>
+            <div class="response"><span class="status-code err">401</span><span class="response-desc">Invalid credentials</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/users/me</span>
+          <span class="endpoint-summary">Get current authenticated user</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Current user profile</span><span class="response-type">User</span></div>
+            <div class="response"><span class="status-code err">401</span><span class="response-desc">Unauthorized</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/users/me</span>
+          <span class="endpoint-summary">Update current user profile</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body (all optional)</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">first_name</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">last_name</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Updated user</span><span class="response-type">User</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/users/me/password</span>
+          <span class="endpoint-summary">Change password</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">current_password</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">new_password</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Min 8 chars</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Password updated</span></div>
+            <div class="response"><span class="status-code err">401</span><span class="response-desc">Wrong current password</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ PROJECT -->
+  <div class="section" id="project">
+    <div class="section-header">
+      <span class="section-dot" style="background:#4af0a0"></span>
+      <span class="section-title">Project</span>
+      <span class="section-pkg">internal/project</span>
+    </div>
+    <p class="section-desc">Top-level resource. Owns members, environments, variables, and functions. All test suites belong to a project.</p>
+    <div class="endpoints">
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects</span>
+          <span class="endpoint-summary">List projects the current user is a member of</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Paginated list</span><span class="response-type">[]Project</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects</span>
+          <span class="endpoint-summary">Create a new project</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">base_url</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Default target URL for runs</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc">Project created; creator assigned owner role</span><span class="response-type">Project</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span></span>
+          <span class="endpoint-summary">Get project by ID</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">Project</span></div>
+            <div class="response"><span class="status-code notfound">404</span><span class="response-desc">Not found or no access</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span></span>
+          <span class="endpoint-summary">Update project — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body (all optional)</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">base_url</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Updated project</span><span class="response-type">Project</span></div>
+            <div class="response"><span class="status-code err">403</span><span class="response-desc">Missing settings:edit permission</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span></span>
+          <span class="endpoint-summary">Delete project — requires project:delete</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc">Deleted</span></div>
+            <div class="response"><span class="status-code err">403</span><span class="response-desc">Missing project:delete permission</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Members -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/members</span>
+          <span class="endpoint-summary">List project members</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">[]ProjectMember</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/members</span>
+          <span class="endpoint-summary">Invite a member — requires member:manage</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">email</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">User to invite</td></tr>
+            <tr><td class="param-name">role</td><td class="param-type">Role</td><td class="param-required">required</td><td class="param-desc">"owner" | "editor" | "viewer"</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc">Member added; PROJECT_INVITATION notification sent</span><span class="response-type">ProjectMember</span></div>
+            <div class="response"><span class="status-code err">403</span><span class="response-desc">Missing member:manage permission</span></div>
+            <div class="response"><span class="status-code err">409</span><span class="response-desc">User already a member</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/members/<span class="param">{userId}</span></span>
+          <span class="endpoint-summary">Update member role — requires member:manage</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">role</td><td class="param-type">Role</td><td class="param-required">required</td><td class="param-desc">"owner" | "editor" | "viewer"</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Role updated; ROLE_CHANGED notification sent</span><span class="response-type">ProjectMember</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/members/<span class="param">{userId}</span></span>
+          <span class="endpoint-summary">Remove a member — requires member:manage</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc">Member removed</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Environments -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/environments</span>
+          <span class="endpoint-summary">List environments</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">[]ProjectEnvironment</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/environments</span>
+          <span class="endpoint-summary">Create environment — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">e.g. "staging", "production"</td></tr>
+            <tr><td class="param-name">base_url</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Overrides project base URL</td></tr>
+            <tr><td class="param-name">description</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc"></span><span class="response-type">ProjectEnvironment</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/environments/<span class="param">{envId}</span></span>
+          <span class="endpoint-summary">Update environment — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body (all optional)</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">base_url</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">description</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">ProjectEnvironment</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/environments/<span class="param">{envId}</span></span>
+          <span class="endpoint-summary">Delete environment — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc">Deleted</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Variables & Functions (collapsed for brevity, pattern same as environments) -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/variables</span>
+          <span class="endpoint-summary">List project variables</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">[]ProjectVariable</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/variables</span>
+          <span class="endpoint-summary">Create project variable — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Unique within project</td></tr>
+            <tr><td class="param-name">value</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">type</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">"String" | "Number" | "Boolean"</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc"></span><span class="response-type">ProjectVariable</span></div>
+            <div class="response"><span class="status-code err">409</span><span class="response-desc">Name already exists in project</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PUT">PUT</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/variables/<span class="param">{varId}</span></span>
+          <span class="endpoint-summary">Update variable — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">value</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">ProjectVariable</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/variables/<span class="param">{varId}</span></span>
+          <span class="endpoint-summary">Delete variable — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc">Deleted</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/functions</span>
+          <span class="endpoint-summary">List project functions</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">[]ProjectFunction</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/functions</span>
+          <span class="endpoint-summary">Create project function — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Unique within project</td></tr>
+            <tr><td class="param-name">parameters</td><td class="param-type">JSON</td><td class="param-optional">optional</td><td class="param-desc">Array of {name, type, default}</td></tr>
+            <tr><td class="param-name">code</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">DSL function body</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc"></span><span class="response-type">ProjectFunction</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PUT">PUT</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/functions/<span class="param">{fnId}</span></span>
+          <span class="endpoint-summary">Update function — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">parameters</td><td class="param-type">JSON</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">code</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">ProjectFunction</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/functions/<span class="param">{fnId}</span></span>
+          <span class="endpoint-summary">Delete function — requires settings:edit</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc">Deleted</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ TEST SUITE -->
+  <div class="section" id="testsuite">
+    <div class="section-header">
+      <span class="section-dot" style="background:#fb923c"></span>
+      <span class="section-title">TestSuite</span>
+      <span class="section-pkg">internal/testsuite</span>
+    </div>
+    <p class="section-desc">Groups related test cases. Can be run as a whole. Owns suite-scoped variables and functions.</p>
+    <div class="endpoints">
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites</span>
+          <span class="endpoint-summary">List all test suites in project</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">[]TestSuite</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites</span>
+          <span class="endpoint-summary">Create a test suite — requires suite:write</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">description</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Plain-English intent; used as AI context</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc"></span><span class="response-type">TestSuite</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span></span>
+          <span class="endpoint-summary">Get suite with test cases</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Includes test cases, variables, functions</span><span class="response-type">TestSuite</span></div>
+            <div class="response"><span class="status-code notfound">404</span><span class="response-desc"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span></span>
+          <span class="endpoint-summary">Update suite — requires suite:write</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body (all optional)</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">description</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">TestSuite</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span></span>
+          <span class="endpoint-summary">Delete suite — requires suite:write</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc">Soft deleted; cascades to test cases</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ TEST CASE -->
+  <div class="section" id="testcase">
+    <div class="section-header">
+      <span class="section-dot" style="background:#f87171"></span>
+      <span class="section-title">TestCase</span>
+      <span class="section-pkg">internal/testcase</span>
+    </div>
+    <p class="section-desc">Individual test unit containing DSL code. Can be run independently or as part of a suite. Description feeds into AI generation context.</p>
+    <div class="endpoints">
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases</span>
+          <span class="endpoint-summary">List test cases in suite (ordered by Order field)</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">[]TestCase</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases</span>
+          <span class="endpoint-summary">Create a test case — requires case:write</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">description</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Plain-English intent; used as AI generation prompt</td></tr>
+            <tr><td class="param-name">code</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">DSL — can be empty and AI-generated later</td></tr>
+            <tr><td class="param-name">order</td><td class="param-type">int</td><td class="param-optional">optional</td><td class="param-desc">Defaults to last position</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc"></span><span class="response-type">TestCase</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases/<span class="param">{caseId}</span></span>
+          <span class="endpoint-summary">Get test case</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">TestCase</span></div>
+            <div class="response"><span class="status-code notfound">404</span><span class="response-desc"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases/<span class="param">{caseId}</span></span>
+          <span class="endpoint-summary">Update test case — requires case:write</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body (all optional)</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">name</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">description</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">code</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Replaces current DSL</td></tr>
+            <tr><td class="param-name">order</td><td class="param-type">int</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">TestCase</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases/<span class="param">{caseId}</span></span>
+          <span class="endpoint-summary">Delete test case — requires case:write</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc">Soft deleted</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-section-label" style="padding-left:0;margin-top:20px">Comments</div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases/<span class="param">{caseId}</span>/comments</span>
+          <span class="endpoint-summary">List comments — requires project membership</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">[]TestCaseComment</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases/<span class="param">{caseId}</span>/comments</span>
+          <span class="endpoint-summary">Add comment — requires project membership</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">content</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc"></span><span class="response-type">TestCaseComment</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases/<span class="param">{caseId}</span>/comments/<span class="param">{commentId}</span></span>
+          <span class="endpoint-summary">Delete comment — requires project membership</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc"></span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ TEST RUN -->
+  <div class="section" id="testrun">
+    <div class="section-header">
+      <span class="section-dot" style="background:#c084fc"></span>
+      <span class="section-title">TestRun</span>
+      <span class="section-pkg">internal/testrun</span>
+    </div>
+    <p class="section-desc">Execution lifecycle. Suite runs and case runs are created here. Step results, recordings, and run history all live in this feature.</p>
+
+    <div class="model-box">
+      <div class="model-title">Enums</div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--muted)">TestSuiteRunStatus</div>
+      <div class="enum-group" style="margin-bottom:14px">
+        <span class="enum-chip">PENDING</span><span class="enum-chip">RUNNING</span><span class="enum-chip">COMPLETED</span><span class="enum-chip">FAILED</span><span class="enum-chip">CANCELLED</span><span class="enum-chip">TIMEOUT</span>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--muted)">TestCaseRunStatus</div>
+      <div class="enum-group" style="margin-bottom:14px">
+        <span class="enum-chip">PENDING</span><span class="enum-chip">RUNNING</span><span class="enum-chip">PASSED</span><span class="enum-chip">FAILED</span><span class="enum-chip">SKIPPED</span><span class="enum-chip">TIMEOUT</span><span class="enum-chip">ERROR</span>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--muted)">VideoStatus</div>
+      <div class="enum-group">
+        <span class="enum-chip">PENDING</span><span class="enum-chip">RECORDING</span><span class="enum-chip">PROCESSING</span><span class="enum-chip">READY</span><span class="enum-chip">FAILED</span><span class="enum-chip">UNAVAILABLE</span>
+      </div>
+    </div>
+
+    <div class="endpoints">
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/runs</span>
+          <span class="endpoint-summary">Trigger a suite run — requires test:run</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">environment_id</td><td class="param-type">uint</td><td class="param-optional">optional</td><td class="param-desc">nil = use project base URL</td></tr>
+            <tr><td class="param-name">browser</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">"chromium" | "firefox" | "webkit" — default: chromium</td></tr>
+            <tr><td class="param-name">headless</td><td class="param-type">bool</td><td class="param-optional">optional</td><td class="param-desc">Default: true</td></tr>
+            <tr><td class="param-name">viewport</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">"WxH" — default: 1280x720</td></tr>
+            <tr><td class="param-name">record_video</td><td class="param-type">bool</td><td class="param-optional">optional</td><td class="param-desc">Record each test case run. Default: false</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc">Run created with PENDING status; runner picks it up asynchronously</span><span class="response-type">TestSuiteRun</span></div>
+          </div>
+          <div class="note"><strong>Note:</strong> The runner polls for PENDING suite runs. Use GET /runs/{id} to poll status, or subscribe via WebSocket.</div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/runs</span>
+          <span class="endpoint-summary">List suite run history — requires result:view</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Query Params</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">status</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Filter by TestSuiteRunStatus</td></tr>
+            <tr><td class="param-name">limit</td><td class="param-type">int</td><td class="param-optional">optional</td><td class="param-desc">Default: 20</td></tr>
+            <tr><td class="param-name">offset</td><td class="param-type">int</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">[]TestSuiteRun</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/runs/<span class="param">{runId}</span></span>
+          <span class="endpoint-summary">Get suite run with case run summary — requires result:view</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Includes Counts() totals and TestCaseRuns</span><span class="response-type">TestSuiteRun</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/runs/<span class="param">{runId}</span></span>
+          <span class="endpoint-summary">Cancel a PENDING or RUNNING suite run</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Status set to CANCELLED</span><span class="response-type">TestSuiteRun</span></div>
+            <div class="response"><span class="status-code err">409</span><span class="response-desc">Run already completed</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Standalone case run -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases/<span class="param">{caseId}</span>/runs</span>
+          <span class="endpoint-summary">Trigger a standalone case run — requires test:run</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">environment_id</td><td class="param-type">uint</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">browser</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">"chromium" | "firefox" | "webkit"</td></tr>
+            <tr><td class="param-name">headless</td><td class="param-type">bool</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">viewport</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">record_video</td><td class="param-type">bool</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc">TestSuiteRunID will be null on this run</span><span class="response-type">TestCaseRun</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases/<span class="param">{caseId}</span>/runs/<span class="param">{caseRunId}</span></span>
+          <span class="endpoint-summary">Get case run with step results — requires result:view</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Includes StepResults (nested tree via ParentStepID)</span><span class="response-type">TestCaseRun</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/suites/<span class="param">{suiteId}</span>/cases/<span class="param">{caseId}</span>/runs/<span class="param">{caseRunId}</span>/recording</span>
+          <span class="endpoint-summary">Get recording for a case run — requires result:view</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Returns signed URL when status is READY</span><span class="response-type">TestCaseRunRecording</span></div>
+            <div class="response"><span class="status-code notfound">404</span><span class="response-desc">Recording not found or video disabled for this run</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ CONVERSATION -->
+  <div class="section" id="conversation">
+    <div class="section-header">
+      <span class="section-dot" style="background:#facc15"></span>
+      <span class="section-title">Conversation</span>
+      <span class="section-pkg">internal/conversation</span>
+    </div>
+    <p class="section-desc">Project-scoped messaging: <strong>AI agent</strong> threads (per-user, tool calls, Anthropic) and a shared <strong>project chat</strong> (CHAT type, no AI). Both support @mentions where noted.</p>
+
+    <div class="model-box">
+      <div class="model-title">Enums</div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--muted)">ConversationType</div>
+      <div class="enum-group" style="margin-bottom:14px">
+        <span class="enum-chip">AI</span><span class="enum-chip">CHAT</span>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--muted)">MessageRole</div>
+      <div class="enum-group" style="margin-bottom:14px">
+        <span class="enum-chip">user</span><span class="enum-chip">assistant</span><span class="enum-chip">tool</span>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--muted)">ToolCallStatus</div>
+      <div class="enum-group" style="margin-bottom:14px">
+        <span class="enum-chip">PENDING</span><span class="enum-chip">RUNNING</span><span class="enum-chip">SUCCESS</span><span class="enum-chip">FAILED</span><span class="enum-chip">TIMEOUT</span>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:var(--muted)">ConversationStatus</div>
+      <div class="enum-group">
+        <span class="enum-chip">ACTIVE</span><span class="enum-chip">ARCHIVED</span>
+      </div>
+    </div>
+
+    <div class="nav-section-label" style="padding-left:40px;margin-top:8px">AI agent</div>
+    <div class="endpoints">
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/conversations</span>
+          <span class="endpoint-summary">List current user's conversations in project</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Query Params</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">status</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">"ACTIVE" | "ARCHIVED" — default: ACTIVE</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Sorted by last_message_at desc</span><span class="response-type">[]Conversation</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/conversations</span>
+          <span class="endpoint-summary">Start a new conversation</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">title</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Auto-generated from first message if omitted</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc">New AI-type conversation</span><span class="response-type">Conversation</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/conversations/<span class="param">{conversationId}</span></span>
+          <span class="endpoint-summary">Get conversation with messages</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Includes messages with mentions and tool calls</span><span class="response-type">Conversation</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/conversations/<span class="param">{conversationId}</span></span>
+          <span class="endpoint-summary">Rename or archive a conversation</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body (all optional)</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">title</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">status</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">"ACTIVE" | "ARCHIVED"</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">Conversation</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/conversations/<span class="param">{conversationId}</span></span>
+          <span class="endpoint-summary">Delete conversation and all messages</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc">Hard or soft delete — cascades to messages, mentions, tool calls</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/conversations/<span class="param">{conversationId}</span>/messages</span>
+          <span class="endpoint-summary">Send a message and receive AI response (streaming)</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">content</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Supports @SuiteName / @CaseName mentions</td></tr>
+            <tr><td class="param-name">mentions</td><td class="param-type">array</td><td class="param-optional">optional</td><td class="param-desc">[{entity_type, entity_id, display_name}]</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Server-Sent Events stream; final event contains persisted Message with tool calls</span><span class="response-type">SSE stream → Message</span></div>
+          </div>
+          <div class="note"><strong>Anthropic:</strong> Full message history is loaded from the database ordered by <code>created_at</code> ascending and passed directly to the Anthropic API. <code>MessageRole</code> values map 1:1 to the Anthropic API format — no transformation needed.</div>
+          <div class="note"><strong>Note:</strong> User message is persisted first, then AI response is streamed. Tool calls are persisted as ToolCall rows during execution. <code>last_message_at</code> on Conversation is updated on completion.</div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/conversations/<span class="param">{conversationId}</span>/messages</span>
+          <span class="endpoint-summary">List messages in conversation</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Query Params</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">limit</td><td class="param-type">int</td><td class="param-optional">optional</td><td class="param-desc">Default: 50</td></tr>
+            <tr><td class="param-name">before</td><td class="param-type">uint</td><td class="param-optional">optional</td><td class="param-desc">Message ID cursor for pagination</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Each message includes its mentions and tool calls</span><span class="response-type">[]Message</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/conversations/<span class="param">{conversationId}</span>/tool-calls</span>
+          <span class="endpoint-summary">List all tool calls in conversation (audit log)</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Full history of agent actions with input/output and status</span><span class="response-type">[]ToolCall</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="nav-section-label" style="padding-left:40px;margin-top:24px">Project chat</div>
+    <div class="endpoints">
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/chat</span>
+          <span class="endpoint-summary">Get or create the project CHAT conversation</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Single CHAT-type thread per project; auto-created on first access</span><span class="response-type">Conversation</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/chat/messages</span>
+          <span class="endpoint-summary">Post a project chat message (no AI; broadcast to members)</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Request Body</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">content</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc"></td></tr>
+            <tr><td class="param-name">mentions</td><td class="param-type">array</td><td class="param-optional">optional</td><td class="param-desc">[{entity_type, entity_id, display_name}]</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code created">201</span><span class="response-desc">Message persisted; delivered to project members</span><span class="response-type">Message</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/projects/<span class="param">{projectId}</span>/chat/messages</span>
+          <span class="endpoint-summary">List project chat messages</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Query Params</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">limit</td><td class="param-type">int</td><td class="param-optional">optional</td><td class="param-desc">Default: 50</td></tr>
+            <tr><td class="param-name">before</td><td class="param-type">uint</td><td class="param-optional">optional</td><td class="param-desc">Message ID cursor</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Flat list ordered by created_at asc</span><span class="response-type">[]Message</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ NOTIFICATION -->
+  <div class="section" id="notification">
+    <div class="section-header">
+      <span class="section-dot" style="background:#94a3b8"></span>
+      <span class="section-title">Notification</span>
+      <span class="section-pkg">internal/notification</span>
+    </div>
+    <p class="section-desc">In-app notifications for project events and AI agent completions.</p>
+
+    <div class="model-box">
+      <div class="model-title">NotificationType values</div>
+      <div class="enum-group">
+        <span class="enum-chip">PROJECT_INVITATION</span>
+        <span class="enum-chip">PROJECT_MEMBER_JOINED</span>
+        <span class="enum-chip">ROLE_CHANGED</span>
+        <span class="enum-chip">TEST_SUITE_COMPLETED</span>
+        <span class="enum-chip">FEATURE_UPDATE</span>
+        <span class="enum-chip">AI_ACTION_COMPLETED</span>
+      </div>
+    </div>
+
+    <div class="endpoints">
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/notifications</span>
+          <span class="endpoint-summary">List notifications for current user</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Query Params</div>
+          <table class="params-table">
+            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            <tr><td class="param-name">is_read</td><td class="param-type">bool</td><td class="param-optional">optional</td><td class="param-desc">Filter by read state</td></tr>
+            <tr><td class="param-name">limit</td><td class="param-type">int</td><td class="param-optional">optional</td><td class="param-desc">Default: 30</td></tr>
+          </table>
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Ordered by created_at desc</span><span class="response-type">[]Notification</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/notifications/<span class="param">{notificationId}</span>/read</span>
+          <span class="endpoint-summary">Mark a notification as read</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc"></span><span class="response-type">Notification</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method PATCH">PATCH</span>
+          <span class="endpoint-path">/notifications/read-all</span>
+          <span class="endpoint-summary">Mark all notifications as read</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">200</span><span class="response-desc">Count of notifications marked read</span><span class="response-type">{ count: int }</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/notifications/<span class="param">{notificationId}</span></span>
+          <span class="endpoint-summary">Delete a notification</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="body-section-title">Responses</div>
+          <div class="responses">
+            <div class="response"><span class="status-code ok">204</span><span class="response-desc"></span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  function toggleEndpoint(header) {
+    const ep = header.closest('.endpoint');
+    ep.classList.toggle('open');
+  }
+
+  function setActive(el) {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function filterMethods(query) {
+    const q = query.toLowerCase();
+    document.querySelectorAll('.endpoint').forEach(ep => {
+      const path = ep.querySelector('.endpoint-path')?.textContent.toLowerCase() || '';
+      const summary = ep.querySelector('.endpoint-summary')?.textContent.toLowerCase() || '';
+      ep.classList.toggle('hidden', q.length > 0 && !path.includes(q) && !summary.includes(q));
+    });
+  }
+
+  let activeMethodFilter = 'ALL';
+  function filterByMethod(method, btn) {
+    activeMethodFilter = method;
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.endpoint').forEach(ep => {
+      if (method === 'ALL') { ep.classList.remove('hidden'); return; }
+      const m = ep.querySelector('.method')?.textContent.trim();
+      ep.classList.toggle('hidden', m !== method);
+    });
+  }
+
+  // Highlight active section on scroll
+  const sections = document.querySelectorAll('.section');
+  const navItems = document.querySelectorAll('.nav-item');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navItems.forEach(n => n.classList.remove('active'));
+        const target = document.querySelector(`.nav-item[href="#${entry.target.id}"]`);
+        if (target) target.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
